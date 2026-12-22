@@ -11,7 +11,7 @@ export const idFecha = (anio: number, numero: number) => `${anio}-${String(numer
 export const archivos = async () => (await readdir(CARPETA)).filter((a) => /^temporada-\d{4}\.xlsx$/.test(a)).sort().reverse();
 
 async function leerTodo(): Promise<Temporada[]> {
-  const categorias = (await getCollection('categorias')).map((c) => c.id);
+  const categorias = (await getCollection('categorias')).map((c) => ({ id: c.id, sumaPuntos: c.data.sumaPuntos }));
   const lista = await Promise.all(
     (await archivos()).map(async (archivo) => {
       const { temporada, problemas } = leerTemporada((await leerExcel(join(CARPETA, archivo))) as Hoja[], categorias);

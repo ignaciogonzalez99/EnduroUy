@@ -76,7 +76,7 @@ const [actual] = await archivos();
       return;
     }
     if (mio !== turno) return;
-    const r = leerTemporada(hojas, categorias.map((c) => c.id));
+    const r = leerTemporada(hojas, categorias);
     t = r.temporada;
     if (!t) {
       const n = r.problemas.length;

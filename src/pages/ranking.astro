@@ -10,7 +10,7 @@ import { tablaRanking } from '../lib/tablas';
 const [t] = await cargarTemporadas();
 const categorias = (await getCollection('categorias')).sort((a, b) => a.data.orden - b.data.orden);
 const bloques = categorias
-  .filter((c) => t.resultados.some((r) => r.categoria === c.id))
+  .filter((c) => c.data.sumaPuntos && t.resultados.some((r) => r.categoria === c.id))
   .map((c) => ({ id: c.id, nombre: c.data.nombre, html: tablaRanking(t, c.id) }));
 ---
 <Base titulo={`Ranking ${t.anio} | EnduroUy`} descripcion="Puntos por categoría del Campeonato Uruguayo de Enduro.">

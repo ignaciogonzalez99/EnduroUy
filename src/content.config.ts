@@ -27,6 +27,8 @@ const categorias = defineCollection({
     maquina: z.string(),
     nota: z.string().optional(),
     articulo: z.string(),
+    // false = de exhibición, sin puntos ni ranking
+    sumaPuntos: z.boolean().default(true),
     // false = tiene resultados propios, pero la guía la explica dentro de otra categoría
     enGuia: z.boolean().default(true),
     placa: z.object({

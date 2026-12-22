@@ -7,7 +7,7 @@ export interface Hoja { sheet: string; data: Celda[][] }
 export interface Fecha { numero: number; inicio: string; fin: string; sede: string; localidad: string; departamento: string; estado: string; valePuntos: boolean }
 export interface Resultado { fecha: number; prueba: string; manga: number; categoria: string; puesto: number | null; numero: string; piloto: string; estado: string; vueltas: string; tiempo: string; simulado: boolean; fuente: string }
 export interface Ajuste { fecha: number | null; categoria: string; piloto: string; puntos: number; motivo: string }
-export interface Temporada { anio: number; fechas: Fecha[]; resultados: Resultado[]; ajustes: Ajuste[]; invitados: string[]; simulada: boolean }
+export interface Temporada { anio: number; fechas: Fecha[]; resultados: Resultado[]; ajustes: Ajuste[]; invitados: string[]; sinPuntos: string[]; simulada: boolean }
 export interface Problema { hoja: string; fila?: number; texto: string }
 export interface PuestoRanking { puesto: number; piloto: string; numero: string; porFecha: Record<number, number>; ajuste: number; descarte: number | null; total: number }
 
@@ -56,7 +56,7 @@ function duracion(v: Celda): string {
   return texto(v);
 }
 
-export function leerTemporada(hojas: Hoja[], categorias: string[]): { temporada: Temporada | null; problemas: Problema[] } {
+export function leerTemporada(hojas: Hoja[], categorias: { id: string; sumaPuntos?: boolean }[]): { temporada: Temporada | null; problemas: Problema[] } {
   const problemas: Problema[] = [];
   const error = (hoja: string, texto: string, fila?: number) => problemas.push({ hoja, fila, texto });
 
@@ -87,7 +87,7 @@ export function leerTemporada(hojas: Hoja[], categorias: string[]): { temporada:
   };
   const categoriaOk = (hoja: string, fila: number, v: Celda) => {
     const c = texto(v);
-    if (!categorias.includes(c)) error(hoja, c ? `No existe la categoría "${c}".` : 'Falta la categoría.', fila);
+    if (!categorias.some((x) => x.id === c)) error(hoja, c ? `No existe la categoría "${c}".` : 'Falta la categoría.', fila);
     return c;
   };
 
@@ -148,17 +148,21 @@ export function leerTemporada(hojas: Hoja[], categorias: string[]): { temporada:
     mismoAnio('Ajustes', fila, d.anio);
     const c = categoriaOk('Ajustes', fila, d.categoria);
     const puntos = typeof d.puntos === 'number' ? d.puntos : /^-?\d+$/.test(texto(d.puntos)) ? Number(texto(d.puntos)) : NaN;
+    const fecha = entero(d.fecha);
+    // Sin fecha, el ajuste vale para toda la temporada.
+    if (texto(d.fecha) && !(fecha && (!fechas.length || fechas.some((f) => f.numero === fecha)))) error('Ajustes', `La fecha "${texto(d.fecha)}" no está en la hoja Fechas.`, fila);
     if (!texto(d.piloto)) error('Ajustes', 'Falta el nombre del piloto.', fila);
     if (!Number.isInteger(puntos)) error('Ajustes', 'Los puntos no son un número entero.', fila);
-    ajustes.push({ fecha: entero(d.fecha), categoria: c, piloto: texto(d.piloto), puntos, motivo: texto(d.motivo) });
+    ajustes.push({ fecha, categoria: c, piloto: texto(d.piloto), puntos, motivo: texto(d.motivo) });
   }
 
   if (problemas.length || anio === null) return { temporada: null, problemas };
   fechas.sort((a, b) => a.numero - b.numero);
-  return { temporada: { anio, fechas, resultados, ajustes, invitados, simulada: resultados.some((r) => r.simulado) }, problemas };
+  return { temporada: { anio, fechas, resultados, ajustes, invitados, sinPuntos: categorias.filter((c) => c.sumaPuntos === false).map((c) => c.id), simulada: resultados.some((r) => r.simulado) }, problemas };
 }
 
 export function puntosDe(t: Temporada, r: Resultado): number {
+  if (t.sinPuntos.includes(r.categoria)) return 0;
   if (r.estado !== 'clasificado' || t.invitados.includes(clavePiloto(r.categoria, r.piloto))) return 0;
   if (!t.fechas.find((f) => f.numero === r.fecha)?.valePuntos) return 0;
   if (r.prueba === 'actividad_extra') return PUNTOS_ACTIVIDAD;
@@ -177,6 +181,7 @@ function descartables(t: Temporada): number[] {
 }
 
 export function ranking(t: Temporada, categoria: string): PuestoRanking[] {
+  if (t.sinPuntos.includes(categoria)) return [];
   type Fila = Omit<PuestoRanking, 'puesto'> & { corrio: Set<number>; descalificado: Set<number> };
   const tabla = new Map<string, Fila>();
   const de = (piloto: string) => {

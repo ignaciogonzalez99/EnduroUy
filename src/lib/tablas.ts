@@ -4,6 +4,7 @@ import { ESTADOS, PRUEBAS, puntosDe, ranking, type Temporada } from './temporada
 const esc = (v: string | number) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function tablaRanking(t: Temporada, categoria: string): string {
+  if (t.sinPuntos.includes(categoria)) return '<p class="aviso">Esta categoría es de exhibición: no suma puntos ni tiene ranking.</p>';
   const filas = ranking(t, categoria);
   if (!filas.length) return '<p class="aviso">Todavía no hay resultados en esta categoría.</p>';
   const conAjuste = filas.some((p) => p.ajuste);
@@ -31,7 +32,7 @@ export function tablasResultados(t: Temporada, fecha: number, categoria: string)
       if (!filas.length) return '';
       const vueltas = filas.some((r) => r.vueltas);
       const tiempo = filas.some((r) => r.tiempo);
-      const puntos = prueba !== 'clasificacion';
+      const puntos = prueba !== 'clasificacion' && !t.sinPuntos.includes(categoria);
       return `<h4>${PRUEBAS[prueba]}${dosMangas && prueba === 'carrera' ? `, manga ${manga}` : ''}</h4><div class="desliza"><table><thead><tr><th>Puesto</th><th>Piloto</th>${
         vueltas ? '<th class="n">Vueltas</th>' : ''
       }${tiempo ? '<th class="n">Tiempo</th>' : ''}${puntos ? '<th class="n">Puntos</th>' : ''}</tr></thead><tbody>${filas

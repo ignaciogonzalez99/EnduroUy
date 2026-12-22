@@ -214,7 +214,8 @@
       "texto": "≤9",
       "fondo": "rojo",
       "numero": "blanco"
-    }
+    },
+    "sumaPuntos": false
   },
   {
     "id": "junior-kids",
