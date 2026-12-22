@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import ListaFechas from '../components/ListaFechas.astro';
+import { cargarTemporadas } from '../lib/datos';
+import { CALENDARIO_PREVIO } from '../lib/fuentes';
+
+const temporadas = await cargarTemporadas();
+const departamentos = [...new Set(temporadas.flatMap((t) => t.fechas.map((f) => f.departamento)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es'));
+---
+<Base titulo="Calendario | EnduroUy" descripcion="Todas las fechas del Campeonato Uruguayo de Enduro, con sede y resultados.">
+  <section class="cabezal">
+    <div class="ancho">
+      <h1>Calendario</h1>
+      <p class="bajada">El sábado se entrena y se clasifica. El domingo se corre.</p>
+    </div>
+  </section>
+  <div class="ancho bloque">
+    <div class="filtros">
+      <label for="departamento">Departamento
+        <select id="departamento">
+          <option value="">Todos</option>
+          {departamentos.map((d) => <option>{d}</option>)}
+        </select>
+      </label>
+      <p id="cuantas-fechas" class="cuantas" role="status"></p>
+    </div>
+    {temporadas.map((t) => (
+      <section class="temporada">
+        <h2>Temporada {t.anio}</h2>
+        <ListaFechas temporada={t} />
+      </section>
+    ))}
+    <p class="pie">
+      En 2026, los días salen del <a href={CALENDARIO_PREVIO}>calendario publicado antes de la temporada</a> y las sedes, de la crónica de cada fecha, salvo donde se aclara.
+    </p>
+  </div>
+</Base>
+
+<script>
+  const sel = document.getElementById('departamento') as HTMLSelectElement;
+  const cuantas = document.getElementById('cuantas-fechas')!;
+  const filtrar = () => {
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('.temporada').forEach((s) => {
+      let enTemporada = 0;
+      s.querySelectorAll<HTMLElement>('.fechas li').forEach((li) => {
+        li.hidden = !!sel.value && li.dataset.departamento !== sel.value;
+        if (!li.hidden) enTemporada++;
+      });
+      s.hidden = enTemporada === 0;
+      n += enTemporada;
+    });
+    cuantas.textContent = n === 1 ? '1 fecha' : `${n} fechas`;
+  };
+  // Un enlace directo a una fecha siempre la muestra.
+  window.addEventListener('hashchange', () => { sel.value = ''; filtrar(); });
+  sel.addEventListener('change', filtrar);
+  filtrar();
+</script>

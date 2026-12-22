@@ -1,0 +1,110 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Placa from '../components/Placa.astro';
+import { REGLAMENTO, INSCRIPCION } from '../lib/fuentes';
+
+const categorias = (await getCollection('categorias')).filter((c) => c.data.enGuia).sort((a, b) => a.data.orden - b.data.orden);
+const grupos = [
+  ['motos', 'Motos'],
+  ['cuadriciclos', 'Cuadriciclos'],
+  ['chicos', 'Chicos y juveniles'],
+] as const;
+const edad = (min?: number, max?: number) => (min ? `Desde ${min} años` : max ? `Hasta ${max} años` : 'Sin límite en el reglamento');
+---
+<Base titulo="Categorías | EnduroUy" descripcion="Edad, máquina y color de placa de cada categoría del enduro uruguayo.">
+  <section class="cabezal">
+    <div class="ancho">
+      <h1>Categorías</h1>
+      <p class="bajada">Poné tu edad y en qué corrés para ver cuáles te corresponden.</p>
+      <form class="filtros" id="buscador">
+        <label for="edad">Edad
+          <input id="edad" type="number" inputmode="numeric" min="3" max="99" placeholder="Ej.: 42" />
+        </label>
+        <label for="vehiculo">Corro en
+          <select id="vehiculo">
+            <option value="">Moto o cuadriciclo</option>
+            <option value="moto">Moto</option>
+            <option value="cuadriciclo">Cuadriciclo</option>
+          </select>
+        </label>
+        <button type="reset" class="boton">Limpiar</button>
+      </form>
+      <p id="cuantas-categorias" class="cuantas" role="status"></p>
+    </div>
+  </section>
+
+  <div class="ancho bloque">
+    {grupos.map(([g, titulo]) => (
+      <section class="grupo">
+        <h2>{titulo}</h2>
+        <ul class="categorias">
+          {categorias.filter((c) => c.data.grupo === g).map(({ id, data: c }) => (
+            <li id={id} data-min={c.edadMin} data-max={c.edadMax} data-vehiculos={c.vehiculos.join(' ')}>
+              <Placa {...c.placa} />
+              <div>
+                <h3>{c.nombre}</h3>
+                <dl>
+                  <div><dt>Edad</dt><dd>{edad(c.edadMin, c.edadMax)}</dd></div>
+                  <div><dt>Piloto</dt><dd>{c.perfil}</dd></div>
+                  <div><dt>Máquina</dt><dd>{c.maquina}</dd></div>
+                  <div><dt>Placa</dt><dd>{c.placa.fondo ? `Fondo ${c.placa.fondo}, número ${c.placa.numero}${c.placa.borde ? ' con borde negro' : ''}` : 'Sin color indicado'}</dd></div>
+                </dl>
+                {c.nota && <p class="aviso">{c.nota}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section class="costos">
+      <h2>Cuánto costó inscribirse en 2026</h2>
+      <table>
+        <thead><tr><th>Tipo</th><th>Inscripción</th><th>Aporte a la pista</th></tr></thead>
+        <tbody>
+          <tr><td>Fórmula internacional</td><td>$ 1.900</td><td>$ 500</td></tr>
+          <tr><td>Mecánica nacional</td><td>$ 1.700</td><td>$ 300</td></tr>
+          <tr><td>Junior Kids</td><td>$ 1.100</td><td>Según la máquina</td></tr>
+          <tr><td>Escuela Enduro</td><td>Sin costo</td><td>No detallado</td></tr>
+        </tbody>
+      </table>
+      <p>En pesos uruguayos. Una segunda categoría costaba $ 600. La inscripción cierra el viernes anterior y se hace en el <a href={INSCRIPCION}>sistema de la FUM</a>.</p>
+    </section>
+    <p class="pie">
+      Datos del <a href={REGLAMENTO}>reglamento de enduro 2026 de la FUM</a>, artículos 14, 20 y 21. El texto de cada placa es un ejemplo: en la carrera va tu número.
+    </p>
+  </div>
+</Base>
+
+<script>
+  const form = document.getElementById('buscador') as HTMLFormElement;
+  const edad = document.getElementById('edad') as HTMLInputElement;
+  const vehiculo = document.getElementById('vehiculo') as HTMLSelectElement;
+  const cuantas = document.getElementById('cuantas-categorias')!;
+  const items = [...document.querySelectorAll<HTMLElement>('.categorias li')];
+
+  const filtrar = () => {
+    const a = edad.valueAsNumber;
+    const conEdad = Number.isFinite(a) && a > 0;
+    let n = 0;
+    for (const li of items) {
+      const { min, max, vehiculos = '' } = li.dataset;
+      const porEdad = !conEdad || ((!min || a >= +min) && (!max || a <= +max));
+      const porVehiculo = !vehiculo.value || vehiculos.split(' ').includes(vehiculo.value);
+      li.hidden = !(porEdad && porVehiculo);
+      if (!li.hidden) n++;
+    }
+    document.querySelectorAll<HTMLElement>('.grupo').forEach((g) => {
+      g.hidden = !g.querySelector('li:not([hidden])');
+    });
+    cuantas.textContent = conEdad || vehiculo.value
+      ? `${n} ${n === 1 ? 'categoría posible' : 'categorías posibles'}. Entre ellas decide tu experiencia y tu máquina.${a < 15 ? ' Varias no fijan edad mínima: consultá con la FUM.' : ''}`
+      : `${n} categorías`;
+  };
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', filtrar);
+  form.addEventListener('reset', () => setTimeout(filtrar));
+  window.addEventListener('hashchange', () => form.reset());
+  filtrar();
+</script>

@@ -1,0 +1,5 @@
+---
+interface Props { texto: string; fondo?: string; numero?: string; borde?: boolean }
+const { texto, fondo, numero, borde } = Astro.props;
+---
+<span class:list={['placa', fondo ? `f-${fondo}` : 'f-sin', numero && `n-${numero}`, borde && 'con-borde']} aria-hidden="true">{texto}</span>

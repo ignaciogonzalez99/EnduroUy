@@ -1,0 +1,288 @@
+[
+  {
+    "id": "senior",
+    "orden": 1,
+    "nombre": "Senior",
+    "grupo": "motos",
+    "vehiculos": [
+      "moto"
+    ],
+    "perfil": "Pilotos con experiencia",
+    "maquina": "Cilindrada libre",
+    "articulo": "14.1",
+    "placa": {
+      "texto": "SR",
+      "fondo": "blanco",
+      "numero": "negro"
+    }
+  },
+  {
+    "id": "junior",
+    "orden": 2,
+    "nombre": "Junior",
+    "grupo": "motos",
+    "vehiculos": [
+      "moto"
+    ],
+    "perfil": "Pilotos con experiencia media",
+    "maquina": "Cilindrada libre",
+    "nota": "Los 3 primeros del ranking suben de categoría.",
+    "articulo": "14.2",
+    "placa": {
+      "texto": "JR",
+      "fondo": "negro",
+      "numero": "blanco"
+    }
+  },
+  {
+    "id": "master-a",
+    "orden": 3,
+    "nombre": "Master A",
+    "grupo": "motos",
+    "vehiculos": [
+      "moto"
+    ],
+    "edadMin": 40,
+    "perfil": "Pilotos con experiencia",
+    "maquina": "Cilindrada libre",
+    "articulo": "14.3",
+    "placa": {
+      "texto": "40+",
+      "fondo": "amarillo",
+      "numero": "negro"
+    }
+  },
+  {
+    "id": "master-b",
+    "orden": 4,
+    "nombre": "Master B",
+    "grupo": "motos",
+    "vehiculos": [
+      "moto"
+    ],
+    "edadMin": 50,
+    "perfil": "Pilotos con experiencia",
+    "maquina": "Cilindrada libre",
+    "articulo": "14.4",
+    "placa": {
+      "texto": "50+",
+      "fondo": "amarillo",
+      "numero": "blanco",
+      "borde": true
+    }
+  },
+  {
+    "id": "master-c",
+    "orden": 5,
+    "nombre": "Master C",
+    "grupo": "motos",
+    "vehiculos": [
+      "moto"
+    ],
+    "edadMin": 60,
+    "perfil": "Pilotos con experiencia",
+    "maquina": "Cilindrada libre",
+    "nota": "Corre la mitad del tiempo que las demás categorías.",
+    "articulo": "14.5",
+    "placa": {
+      "texto": "60+",
+      "fondo": "amarillo",
+      "numero": "blanco",
+      "borde": true
+    }
+  },
+  {
+    "id": "promocional",
+    "orden": 6,
+    "nombre": "Promocional Amateur",
+    "grupo": "motos",
+    "vehiculos": [
+      "moto"
+    ],
+    "perfil": "Poca o ninguna experiencia",
+    "maquina": "Cilindrada libre",
+    "nota": "La Comisión de Enduro decide si un piloto no corresponde a esta categoría.",
+    "articulo": "14.6",
+    "placa": {
+      "texto": "PA",
+      "fondo": "rojo",
+      "numero": "blanco"
+    }
+  },
+  {
+    "id": "mecanica-nacional",
+    "orden": 7,
+    "nombre": "Mecánica Nacional",
+    "grupo": "motos",
+    "vehiculos": [
+      "moto"
+    ],
+    "perfil": "Todos los pilotos",
+    "maquina": "Mecánica nacional, cilindrada libre",
+    "articulo": "14.7",
+    "placa": {
+      "texto": "MN",
+      "fondo": "blanco",
+      "numero": "rojo"
+    }
+  },
+  {
+    "id": "master-mn",
+    "orden": 8,
+    "nombre": "Master Mecánica Nacional",
+    "grupo": "motos",
+    "vehiculos": [
+      "moto"
+    ],
+    "edadMin": 40,
+    "perfil": "Todos los pilotos",
+    "maquina": "Mecánica nacional, cilindrada libre",
+    "articulo": "14.8",
+    "placa": {
+      "texto": "40+",
+      "fondo": "amarillo",
+      "numero": "rojo"
+    }
+  },
+  {
+    "id": "cuadri-racing",
+    "orden": 9,
+    "nombre": "Cuadriciclos Racing",
+    "grupo": "cuadriciclos",
+    "vehiculos": [
+      "cuadriciclo"
+    ],
+    "perfil": "Todos los pilotos",
+    "maquina": "Cilindrada libre",
+    "articulo": "14.13",
+    "placa": {
+      "texto": "CR",
+      "fondo": "blanco",
+      "numero": "negro"
+    }
+  },
+  {
+    "id": "cuadri-master",
+    "orden": 10,
+    "nombre": "Cuadriciclos Master",
+    "grupo": "cuadriciclos",
+    "vehiculos": [
+      "cuadriciclo"
+    ],
+    "edadMin": 38,
+    "perfil": "Todos los pilotos",
+    "maquina": "Cilindrada libre",
+    "articulo": "14.12",
+    "placa": {
+      "texto": "38+",
+      "fondo": "amarillo",
+      "numero": "negro"
+    }
+  },
+  {
+    "id": "cuadri-mn",
+    "orden": 11,
+    "nombre": "Cuadriciclos Mecánica Nacional",
+    "grupo": "cuadriciclos",
+    "vehiculos": [
+      "cuadriciclo"
+    ],
+    "perfil": "Todos los pilotos",
+    "maquina": "2T y 4T con preparación de mecánica nacional",
+    "articulo": "14.11",
+    "placa": {
+      "texto": "MN",
+      "fondo": "blanco",
+      "numero": "rojo"
+    }
+  },
+  {
+    "id": "escuela-enduro",
+    "orden": 12,
+    "nombre": "Escuela Enduro",
+    "grupo": "chicos",
+    "vehiculos": [
+      "moto",
+      "cuadriciclo"
+    ],
+    "edadMax": 9,
+    "perfil": "Primeros pasos",
+    "maquina": "Hasta 110 cc 4T o 50 cc 2T",
+    "nota": "De exhibición: no suma puntos y todos reciben premio.",
+    "articulo": "14.10",
+    "placa": {
+      "texto": "≤9",
+      "fondo": "rojo",
+      "numero": "blanco"
+    },
+    "sumaPuntos": false
+  },
+  {
+    "id": "junior-kids",
+    "orden": 13,
+    "nombre": "Junior Kids",
+    "grupo": "chicos",
+    "vehiculos": [
+      "moto",
+      "cuadriciclo"
+    ],
+    "edadMax": 14,
+    "perfil": "Chicos y chicas",
+    "maquina": "Motos: mecánica nacional hasta 150 cc, o fórmula internacional hasta 85 cc 2T y 150 cc 4T. Cuadriciclos: mecánica nacional hasta 150 cc",
+    "nota": "El reglamento no indica el color de la placa. En las crónicas aparece como Enduro Kids y Cuadri Kids.",
+    "articulo": "14.9",
+    "placa": {
+      "texto": "≤14"
+    }
+  },
+  {
+    "id": "intermedia",
+    "orden": 14,
+    "nombre": "Intermedia",
+    "grupo": "chicos",
+    "vehiculos": [
+      "moto"
+    ],
+    "edadMax": 17,
+    "perfil": "Categoría invitada: la incluye el organizador de cada fecha",
+    "maquina": "A definir por el organizador",
+    "nota": "Edad cumplida al 31 de diciembre del año anterior. Corre 1 hora en el trazado principal. El reglamento no aclara si admite cuadriciclos.",
+    "articulo": "14.14",
+    "placa": {
+      "texto": "≤17"
+    }
+  },
+  {
+    "id": "cuadri-kids",
+    "orden": 15,
+    "nombre": "Cuadri Kids",
+    "grupo": "chicos",
+    "vehiculos": [
+      "cuadriciclo"
+    ],
+    "edadMax": 14,
+    "perfil": "Chicos y chicas",
+    "maquina": "Mecánica nacional hasta 150 cc",
+    "articulo": "14.9",
+    "placa": {
+      "texto": "≤14"
+    },
+    "enGuia": false
+  },
+  {
+    "id": "enduro-teens",
+    "orden": 16,
+    "nombre": "Enduro Teens",
+    "grupo": "chicos",
+    "vehiculos": [
+      "moto"
+    ],
+    "perfil": "Figura en la crónica de la fecha 1 de 2026; el reglamento no la nombra",
+    "maquina": "Sin dato",
+    "articulo": "",
+    "placa": {
+      "texto": "ET"
+    },
+    "enGuia": false
+  }
+]

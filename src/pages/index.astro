@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Placa from '../components/Placa.astro';
+import { cargarTemporadas, idFecha } from '../lib/datos';
+import { rango } from '../lib/fechas';
+
+const [{ anio: temporada, fechas }] = await cargarTemporadas();
+const categorias = (await getCollection('categorias')).filter((c) => c.data.enGuia).sort((a, b) => a.data.orden - b.data.orden);
+---
+<Base titulo="EnduroUy: calendario y categorías del enduro uruguayo" descripcion="Fechas, sedes y categorías del Campeonato Uruguayo de Enduro.">
+  <section class="portada">
+    <div class="ancho">
+      <h1>Campeonato Uruguayo de Enduro {temporada}</h1>
+      <p class="bajada">Dónde y cuándo se corre cada fecha, y en qué categoría te toca largar.</p>
+      <p class="botones">
+        <a class="boton" href="/calendario">Ver calendario</a>
+        <a class="boton claro" href="/categorias">Buscar mi categoría</a>
+      </p>
+    </div>
+    <svg class="cerros" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path fill="#f5b90a" d="M0 150C120 90 210 60 330 100S560 170 690 96 930 20 1040 66s110 50 160 44v150H0Z" />
+      <path fill="#d98e04" d="M0 200c110-50 190-70 300-34s190 62 320 10 210-94 330-62 160 66 250 46v100H0Z" />
+      <path fill="#141414" d="M0 236c150-46 260-36 400-14s260 24 400-14 270-30 400 6v46H0Z" />
+      <g fill="#141414">
+        <path d="M168 214h7V120h-7zM1018 208h7V96h-7z" />
+      </g>
+      <path fill="#fff" d="M122 100h82l26 22-26 22h-82z" /><path fill="#d11a1f" d="M136 112h52l12 10-12 10h-52l12-10z" />
+      <path fill="#fff" d="M1072 74h-82l-26 22 26 22h82z" /><path fill="#d11a1f" d="M1058 86h-52l-12 10 12 10h52l-12-10z" />
+    </svg>
+  </section>
+
+  <section class="tramo">
+    <div class="ancho">
+      <h2 class="oculto">Las fechas de {temporada}</h2>
+      <ol>
+        {fechas.map((f) => (
+          <li>
+            <a href={`/calendario#fecha-${idFecha(temporada, f.numero)}`}>
+              <span class="nro">{f.numero}</span>
+              <strong>{f.sede || f.localidad}</strong>
+              <span>{rango(f.inicio, f.fin)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="proxima" id="proxima" data-fechas={JSON.stringify(fechas.filter((f) => f.estado !== 'cancelada').map((f) => ({ fin: f.fin, texto: `Fecha ${f.numero}: ${f.sede || f.localidad}, ${rango(f.inicio, f.fin)}` })))}>
+        Las sedes y los días pueden cambiar. Confirmalos con la FUM antes de viajar.
+      </p>
+    </div>
+  </section>
+
+  <section class="ancho bloque">
+    <h2>Las categorías y sus placas</h2>
+    <p>El color de la placa muestra en qué categoría corre cada piloto.</p>
+    <ul class="placas">
+      {categorias.map(({ id, data: c }) => (
+        <li><a href={`/categorias#${id}`}><Placa {...c.placa} />{c.nombre}</a></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { hoyUy } from '../lib/fechas';
+  const p = document.getElementById('proxima')!;
+  const lista: { fin: string; texto: string }[] = JSON.parse(p.dataset.fechas!);
+  const hoy = hoyUy();
+  const sig = lista.find((f) => f.fin >= hoy);
+  p.textContent = sig
+    ? `Próxima: ${sig.texto}. Confirmala con la FUM antes de viajar.`
+    : 'La temporada terminó. El próximo calendario se suma acá cuando la FUM lo publique.';
+</script>
