@@ -26,6 +26,7 @@ La página `/cargar` revisa un Excel y muestra cómo queda, sin enviarlo a ning�
 
 - [Definición de la primera versión](docs/definicion.md)
 - [Modelo de datos y columnas del Excel](docs/modelo-datos/modelo.md)
+- [Resultados reales de 2026, parciales y solo de adultos](docs/datos-reales/temporada-2026-parcial.xlsx). El sitio no los usa todavía.
 
 ## Fuentes
 

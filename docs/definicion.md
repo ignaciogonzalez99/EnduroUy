@@ -80,11 +80,11 @@ El responsable del proyecto carga los datos con archivos Excel, por ahora sin us
 
 Las columnas del Excel están en el modelo de datos del repositorio.
 
-**Datos para empezar:** el sitio usa una temporada 2026 simulada, con pilotos inventados y las fechas reales, y la muestra con el aviso «datos simulados». Aparte hay un Excel con los resultados reales publicados de 7 de las 8 fechas, que no está en este repositorio. Le faltan la fecha 3, casi todos los sprints y los puestos después del quinto.
+**Datos para empezar:** el sitio usa una temporada 2026 simulada, con pilotos inventados y las fechas reales, y la muestra con el aviso «datos simulados». Aparte hay un [Excel con los resultados reales](datos-reales/temporada-2026-parcial.xlsx) publicados de 7 de las 8 fechas. Le faltan la fecha 3, casi todos los sprints y los puestos después del quinto.
 
 No propongo copiar datos de SpeedHive automáticamente en esta versión. Falta saber si permite exportarlos y con qué permiso.
 
-Los nombres de los pilotos se publican. Falta confirmar si también los de las categorías infantiles.
+Los nombres de los pilotos se publican. Por ahora, los nombres reales de las categorías infantiles y Teens no se suben a GitHub, porque son menores y el repositorio es público.
 
 ## Tecnología y hosting
 

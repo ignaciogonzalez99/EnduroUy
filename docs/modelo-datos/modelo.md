@@ -72,4 +72,4 @@ Si un nombre no coincide con ningún piloto cargado, la carga debe preguntar si 
 - `esquema.sql`: tablas y vistas de cálculo (PostgreSQL 14 o posterior).
 - `prueba-reglas.sql`: comprueba descarte, descalificación, dos mangas, invitado y ajustes con pilotos inventados.
 
-Los archivos con resultados y nombres reales de 2026 no están en este repositorio, que es público, hasta decidir si se publican.
+Los resultados reales publicados de 2026 están, solo con adultos, en [temporada-2026-parcial.xlsx](../datos-reales/temporada-2026-parcial.xlsx). Los nombres de Kids y Teens no se suben, porque son menores y el repositorio es público.
