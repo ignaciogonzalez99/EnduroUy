@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PorCategoria from '../../components/PorCategoria.astro';
+import Simulado from '../../components/Simulado.astro';
+import { cargarTemporadas, idFecha } from '../../lib/datos';
+import { rango } from '../../lib/fechas';
+import { tablasResultados } from '../../lib/tablas';
+
+export async function getStaticPaths() {
+  return (await cargarTemporadas()).flatMap((t) =>
+    t.fechas
+      .filter((f) => t.resultados.some((r) => r.fecha === f.numero))
+      .map((f) => ({ params: { id: idFecha(t.anio, f.numero) }, props: { t, f } })),
+  );
+}
+const { t, f } = Astro.props;
+const { id } = Astro.params;
+const categorias = (await getCollection('categorias')).sort((a, b) => a.data.orden - b.data.orden);
+const bloques = categorias
+  .map((c) => ({ id: c.id, nombre: c.data.nombre, html: tablasResultados(t, f.numero, c.id) }))
+  .filter((b) => b.html);
+const simulada = t.resultados.some((r) => r.fecha === f.numero && r.simulado);
+const titulo = f.sede || f.localidad;
+---
+<Base titulo={`Fecha ${f.numero} de ${t.anio}: ${titulo} | EnduroUy`} descripcion={`Resultados por categoría de la fecha ${f.numero}, ${titulo}.`}>
+  <section class="cabezal">
+    <div class="ancho">
+      <p><a href="/resultados">Todas las fechas</a></p>
+      <h1>{titulo}</h1>
+      <p class="bajada">Fecha {f.numero}, {rango(f.inicio, f.fin)} de {t.anio}</p>
+    </div>
+  </section>
+  <div class="ancho bloque">
+    {simulada && <Simulado />}
+    <PorCategoria id={`categoria-${id}`} bloques={bloques} />
+  </div>
+</Base>

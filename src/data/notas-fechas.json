@@ -1,0 +1,44 @@
+[
+  {
+    "id": "2026-01",
+    "sedeConfirmada": true,
+    "cronica": "https://motociclismouruguayo.com/2026/03/01/resultados-de-la-1era-fecha-de-enduro-3/"
+  },
+  {
+    "id": "2026-02",
+    "sedeConfirmada": true,
+    "cronica": "https://motociclismouruguayo.com/2026/04/12/resultados-de-la-2da-fecha-de-enduro-2/"
+  },
+  {
+    "id": "2026-03",
+    "sedeConfirmada": false,
+    "fuente": "https://motociclismouruguayo.com/2025/12/30/calendario-de-fechas-2026/"
+  },
+  {
+    "id": "2026-04",
+    "sedeConfirmada": true,
+    "cronica": "https://motociclismouruguayo.com/2026/06/07/resultados-de-la-4ta-fecha-de-enduro-3/"
+  },
+  {
+    "id": "2026-05",
+    "sedeConfirmada": true,
+    "cronica": "https://motociclismouruguayo.com/2026/07/12/resultados-de-la-5ta-fecha-de-enduro-3/"
+  },
+  {
+    "id": "2026-06",
+    "sedeConfirmada": true,
+    "sedePrevista": "Complejo Marelli, Maldonado",
+    "cronica": "https://motociclismouruguayo.com/2026/08/02/resultados-de-la-6ta-fecha-de-enduro-3/"
+  },
+  {
+    "id": "2026-07",
+    "sedeConfirmada": true,
+    "sedePrevista": "Circuito del Abasto, Minas",
+    "cronica": "https://motociclismouruguayo.com/2026/09/06/resultados-de-la-7ma-fecha-de-enduro-3/"
+  },
+  {
+    "id": "2026-08",
+    "sedeConfirmada": true,
+    "cronica": "https://motociclismouruguayo.com/2026/10/25/resultados-de-la-8va-fecha-de-enduro-3/"
+  }
+]

@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PorCategoria from '../components/PorCategoria.astro';
+import Simulado from '../components/Simulado.astro';
+import { cargarTemporadas } from '../lib/datos';
+import { RANKING_FUM, REGLAMENTO } from '../lib/fuentes';
+import { tablaRanking } from '../lib/tablas';
+
+const [t] = await cargarTemporadas();
+const categorias = (await getCollection('categorias')).sort((a, b) => a.data.orden - b.data.orden);
+const bloques = categorias
+  .filter((c) => t.resultados.some((r) => r.categoria === c.id))
+  .map((c) => ({ id: c.id, nombre: c.data.nombre, html: tablaRanking(t, c.id) }));
+---
+<Base titulo={`Ranking ${t.anio} | EnduroUy`} descripcion="Puntos por categoría del Campeonato Uruguayo de Enduro.">
+  <section class="cabezal">
+    <div class="ancho">
+      <h1>Ranking {t.anio}</h1>
+      <p class="bajada">Suma carrera y sprint de cada fecha, menos la peor, que se descarta.</p>
+    </div>
+  </section>
+  <div class="ancho bloque">
+    {t.simulada && <Simulado />}
+    <PorCategoria id="categoria-ranking" bloques={bloques} />
+    <p class="pie">
+      Puntos según el artículo 36 del <a href={REGLAMENTO}>reglamento 2026</a>. Lo tachado es la fecha descartada (artículo 6.2): nunca la última, ni una con descalificación. Falta confirmar si también descarta quien faltó a alguna fecha. Quienes empatan comparten el puesto. No es el ranking oficial: ese está en <a href={RANKING_FUM}>SpeedHive</a>.
+    </p>
+  </div>
+</Base>

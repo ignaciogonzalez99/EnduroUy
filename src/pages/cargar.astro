@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import { archivos } from '../lib/datos';
+import { SUBIR_DATOS } from '../lib/fuentes';
+const [actual] = await archivos();
+---
+<Base titulo="Cargar un Excel | EnduroUy" descripcion="Control y vista previa del Excel de una temporada." oculta>
+  <section class="cabezal">
+    <div class="ancho">
+      <h1>Cargar un Excel</h1>
+      <p class="bajada">Revisá el archivo de la temporada y mirá cómo queda antes de publicarlo.</p>
+      <label class="soltar" for="archivo">
+        <strong>Elegí el Excel o soltalo acá</strong>
+        <input id="archivo" type="file" accept=".xlsx" />
+      </label>
+      <p>El archivo se revisa en tu navegador y no se envía a ningún lado. <a href={`/datos/${actual}`} download>Descargar el Excel actual</a></p>
+    </div>
+  </section>
+  <div class="ancho bloque" id="revision" hidden>
+    <h2 id="veredicto" role="status" tabindex="-1"></h2>
+    <p id="resumen"></p>
+    <ul id="problemas" class="lista"></ul>
+    <div id="previa" hidden>
+      <p class="simulado" id="previa-simulada"><strong>Datos simulados.</strong> El archivo trae filas con fuente “simulado”.</p>
+      <div class="filtros">
+        <label for="previa-vista">Ver <select id="previa-vista"></select></label>
+        <label for="previa-categoria">Categoría <select id="previa-categoria"></select></label>
+      </div>
+      <div id="previa-tabla"></div>
+      <section class="publicar">
+        <h2>Publicarlo</h2>
+        <ol>
+          <li>Guardá el archivo con el nombre <strong id="nombre"></strong>.</li>
+          <li>Subilo a <a href={SUBIR_DATOS}>la carpeta datos en GitHub</a> y confirmá con “Commit changes”.</li>
+        </ol>
+        <p>GitHub pide tu cuenta, así nadie más puede cambiar los datos del sitio.</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import leerExcel from 'read-excel-file/browser';
+  import categorias from '../data/categorias.json';
+  import { leerTemporada, type Hoja, type Temporada } from '../lib/temporada';
+  import { tablaRanking, tablasResultados } from '../lib/tablas';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const archivo = $<HTMLInputElement>('archivo');
+  const vista = $<HTMLSelectElement>('previa-vista');
+  const categoria = $<HTMLSelectElement>('previa-categoria');
+  const caja = document.querySelector<HTMLElement>('.soltar')!;
+  let t: Temporada | null = null;
+  let turno = 0;
+
+  const dibujar = () => {
+    if (!t) return;
+    const html = vista.value === 'ranking' ? tablaRanking(t, categoria.value) : tablasResultados(t, Number(vista.value), categoria.value);
+    $('previa-tabla').innerHTML = html || '<p class="aviso">Esta categoría no tiene resultados en esa fecha.</p>';
+  };
+
+  async function revisar(f: File) {
+    const mio = ++turno;
+    $('revision').hidden = false;
+    $('previa').hidden = true;
+    $('problemas').replaceChildren();
+    $('resumen').textContent = '';
+    $('veredicto').textContent = `Revisando ${f.name}`;
+    let hojas: Hoja[];
+    try {
+      hojas = (await leerExcel(f)) as Hoja[];
+    } catch {
+      if (mio !== turno) return;
+      $('veredicto').textContent = 'No se pudo leer el archivo';
+      $('resumen').textContent = 'Tiene que ser un Excel .xlsx sin contraseña. Si es .xls, guardalo como .xlsx.';
+      return;
+    }
+    if (mio !== turno) return;
+    const r = leerTemporada(hojas, categorias.map((c) => c.id));
+    t = r.temporada;
+    if (!t) {
+      const n = r.problemas.length;
+      $('veredicto').textContent = n === 1 ? 'Hay 1 error para corregir' : `Hay ${n} errores para corregir`;
+      $('resumen').textContent = n > 50 ? 'Se muestran los primeros 50. Corregilos en el Excel y volvé a elegirlo.' : 'Corregilos en el Excel y volvé a elegirlo.';
+      $('problemas').replaceChildren(
+        ...r.problemas.slice(0, 50).map((p) => {
+          const li = document.createElement('li');
+          const donde = document.createElement('strong');
+          donde.textContent = p.fila ? `${p.hoja}, fila ${p.fila}` : p.hoja;
+          const que = document.createElement('span');
+          que.textContent = p.texto;
+          li.append(donde, que);
+          return li;
+        }),
+      );
+      return;
+    }
+    const pilotos = new Set(t.resultados.map((x) => x.piloto)).size;
+    $('veredicto').textContent = `Temporada ${t.anio}: sin errores`;
+    $('resumen').textContent = `${t.fechas.length} fechas, ${t.resultados.length} resultados y ${pilotos} pilotos.`;
+    $('nombre').textContent = `temporada-${t.anio}.xlsx`;
+    $('previa-simulada').hidden = !t.simulada;
+    vista.replaceChildren(new Option('Ranking', 'ranking'), ...t.fechas.map((x) => new Option(`Fecha ${x.numero}: ${x.sede || x.localidad}`, String(x.numero))));
+    const usadas = new Set(t.resultados.map((x) => x.categoria));
+    categoria.replaceChildren(...categorias.filter((c) => usadas.has(c.id)).map((c) => new Option(c.nombre, c.id)));
+    $('previa').hidden = false;
+    dibujar();
+  }
+
+  archivo.addEventListener('change', () => {
+    const f = archivo.files?.[0];
+    archivo.value = ''; // permite volver a elegir el mismo archivo corregido
+    if (f) revisar(f);
+  });
+  for (const ev of ['dragover', 'dragleave', 'drop']) {
+    caja.addEventListener(ev, (e) => {
+      e.preventDefault();
+      caja.classList.toggle('encima', ev === 'dragover');
+    });
+  }
+  caja.addEventListener('drop', (e) => {
+    const f = e.dataTransfer?.files[0];
+    if (f) revisar(f);
+  });
+  vista.addEventListener('change', dibujar);
+  categoria.addEventListener('change', dibujar);
+</script>

@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import { rango, estado, hoyUy, ETIQUETA } from '../lib/fechas';
+import { idFecha } from '../lib/datos';
+import type { Temporada } from '../lib/temporada';
+interface Props { temporada: Temporada }
+const { temporada } = Astro.props;
+const notas = new Map((await getCollection('notasFechas')).map((n) => [n.id, n.data]));
+const hoy = hoyUy();
+const FIJOS: Record<string, string> = { cancelada: 'Cancelada', suspendida: 'Suspendida' };
+---
+<ol class="fechas">
+  {temporada.fechas.map((f) => {
+    const id = idFecha(temporada.anio, f.numero);
+    const nota = notas.get(id);
+    const fijo = FIJOS[f.estado];
+    const e = estado(f.inicio, f.fin, hoy);
+    const titulo = f.sede || f.localidad;
+    const lugar = [...new Set([f.localidad, f.departamento])].filter((x) => x && x !== titulo).join(', ');
+    return (
+      <li id={`fecha-${id}`} data-departamento={f.departamento} data-inicio={f.inicio} data-fin={f.fin}>
+        <span class="nro"><span class="oculto">Fecha </span>{f.numero}</span>
+        <div>
+          <h3>{titulo}</h3>
+          {lugar && <p>{lugar}</p>}
+          {nota?.sedePrevista && <p class="aviso">Cambió de sede. Estaba prevista en {nota.sedePrevista}.</p>}
+          {nota && !nota.sedeConfirmada && <p class="aviso">Sede y días según el <a href={nota.fuente}>calendario previo</a>, sin confirmar.</p>}
+        </div>
+        <div class="cuando">
+          <time datetime={f.inicio}>{rango(f.inicio, f.fin)}</time>
+          {fijo ? <span class="estado">{fijo}</span> : <span class="estado" data-estado={e}>{ETIQUETA[e]}</span>}
+        </div>
+        <p class="enlaces">
+          {temporada.resultados.some((r) => r.fecha === f.numero) && <a href={`/resultados/${id}`}>Resultados<span class="oculto"> de la fecha {f.numero}</span></a>}
+          {nota?.cronica && <a href={nota.cronica}>Crónica<span class="oculto"> de la fecha {f.numero}</span></a>}
+        </p>
+      </li>
+    );
+  })}
+</ol>
+
+<script>
+  // El sitio es estático: se recalcula el estado al abrirlo para que no quede viejo.
+  import { estado, hoyUy, ETIQUETA } from '../lib/fechas';
+  const hoy = hoyUy();
+  document.querySelectorAll<HTMLElement>('.fechas li').forEach((li) => {
+    const chip = li.querySelector<HTMLElement>('[data-estado]');
+    if (!chip) return;
+    const e = estado(li.dataset.inicio!, li.dataset.fin!, hoy);
+    chip.dataset.estado = e;
+    chip.textContent = ETIQUETA[e];
+  });
+</script>

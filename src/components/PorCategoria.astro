@@ -1,0 +1,27 @@
+---
+// Muestra una categoría por vez. Sin JavaScript se ven todas, una debajo de la otra.
+interface Props { id: string; bloques: { id: string; nombre: string; html: string }[] }
+const { id, bloques } = Astro.props;
+---
+<div class="por-categoria">
+  <div class="filtros">
+    <label for={id}>Categoría
+      <select id={id}>{bloques.map((b) => <option value={b.id}>{b.nombre}</option>)}</select>
+    </label>
+  </div>
+  {bloques.map((b) => (
+    <section data-categoria={b.id}>
+      <h2>{b.nombre}</h2>
+      <Fragment set:html={b.html} />
+    </section>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.por-categoria').forEach((caja) => {
+    const sel = caja.querySelector('select')!;
+    const mostrar = () => caja.querySelectorAll<HTMLElement>('section').forEach((s) => (s.hidden = s.dataset.categoria !== sel.value));
+    sel.addEventListener('change', mostrar);
+    mostrar();
+  });
+</script>

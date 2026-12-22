@@ -1,0 +1,49 @@
+---
+import '@fontsource/overpass/latin-400.css';
+import '@fontsource/overpass/latin-700.css';
+import '@fontsource/overpass/latin-900.css';
+import '../styles/global.css';
+import { REGLAMENTO, CALENDARIO_FUM } from '../lib/fuentes';
+
+interface Props { titulo: string; descripcion: string; oculta?: boolean }
+const { titulo, descripcion, oculta } = Astro.props;
+const ruta = Astro.url.pathname.replace(/\/$/, '') || '/';
+const menu = [
+  ['/calendario', 'Calendario'],
+  ['/categorias', 'Categorías'],
+  ['/resultados', 'Resultados'],
+  ['/ranking', 'Ranking'],
+];
+---
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {oculta && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#ffd21f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <header class="barra">
+      <a class="marca" href="/">EnduroUy</a>
+      <nav aria-label="Principal">
+        {menu.map(([href, texto]) => (
+          <a href={href} aria-current={ruta.startsWith(href) ? 'page' : undefined}>{texto}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="contenido"><slot /></main>
+    <footer>
+      <p>EnduroUy reúne información pública del Campeonato Uruguayo de Enduro. Es un sitio independiente, no el oficial de la Federación Uruguaya de Motociclismo (FUM).</p>
+      <p>
+        Fuentes: <a href={REGLAMENTO}>reglamento 2026</a> y <a href={CALENDARIO_FUM}>calendario</a> de la FUM,
+        y crónicas de <a href="https://motociclismouruguayo.com/category/enduro/">Motociclismo Uruguayo</a>. Ante cualquier diferencia, vale lo que publique la FUM.
+      </p>
+      <p><a href="/cargar">Cargar un Excel</a></p>
+    </footer>
+  </body>
+</html>

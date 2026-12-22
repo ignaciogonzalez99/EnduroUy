@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Simulado from '../../components/Simulado.astro';
+import { cargarTemporadas, idFecha } from '../../lib/datos';
+import { rango } from '../../lib/fechas';
+const temporadas = await cargarTemporadas();
+---
+<Base titulo="Resultados | EnduroUy" descripcion="Resultados de cada fecha del Campeonato Uruguayo de Enduro.">
+  <section class="cabezal">
+    <div class="ancho">
+      <h1>Resultados</h1>
+      <p class="bajada">Elegí una fecha para ver los puestos de cada categoría.</p>
+    </div>
+  </section>
+  <div class="ancho bloque">
+    {temporadas.map((t) => (
+      <section class="temporada">
+        <h2>Temporada {t.anio}</h2>
+        {t.simulada && <Simulado />}
+        <ul class="lista">
+          {t.fechas.map((f) => (
+            <li>
+              {t.resultados.some((r) => r.fecha === f.numero)
+                ? <a href={`/resultados/${idFecha(t.anio, f.numero)}`}>Fecha {f.numero}: {f.sede || f.localidad}</a>
+                : <span>Fecha {f.numero}: {f.sede || f.localidad}, sin resultados</span>}
+              <span>{rango(f.inicio, f.fin)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
